@@ -204,3 +204,137 @@ The maximum entropy for a binary variable was 1 bit. The calculated entropy was 
 This practical work demonstrated how to analyse distributions, tested normality, compared groups, measured uncertainty, calculated correlations, and investigated confounding variables.
 
 The results also demonstrated why a strong correlation did not necessarily indicate a causal relationship.
+# PW5 — Signal Processing: Where Was the Earthquake, and How Strong?
+
+## Task 1 — Seismic Record
+
+Two seismic datasets were provided, each containing three channels: Z (vertical), N (north–south), and E (east–west).
+
+The sampling frequency was 100 Hz.
+
+The first, weaker shaking corresponded to the P-wave and was most visible on the vertical channel. The later, stronger shaking corresponds to the S-wave and is more visible on the horizontal channels.
+
+Before the earthquake, the station was not completely still because of background seismic noise.
+
+## Task 2 — Fourier Transform
+
+The Fast Fourier Transform (FFT) was used to convert the signal from the time domain to the frequency domain.
+
+The `fftfreq` function provides the actual frequencies in Hz corresponding to the FFT elements.
+
+The spectrum was symmetric around zero because the original signal was real-valued.
+
+The quiet part of the record contains background noise, including low-frequency microseisms caused by ocean waves. The earthquake introduces additional energy at higher frequencies.
+
+## Task 3 — Inverse Transform and Filtering
+
+The inverse Fourier transform (IFFT) was used to reconstruct the original signal.
+
+The reconstruction was verified using `np.allclose`, which returned True for both datasets.
+
+A manual band-pass filter between 0.5 and 10 Hz was applied to all three channels.
+
+The lower cut-off removes low-frequency background noise, while the upper cut-off removes high-frequency noise. The removed signal contains frequency components outside the selected band.
+
+## Task 4 — Signal Envelope
+
+The envelope was calculated using a moving average of the absolute signal.
+
+Three window sizes were compared:
+
+- 0.05 s: too short, producing a fluctuating envelope.
+- 0.5 s: provides a balance between smoothing and time resolution.
+- 5 s: too long, smoothing important changes and reducing arrival-time precision.
+
+The 0.5 s window was selected for arrival detection.
+
+## Task 5 — Arrival Times
+
+The P-wave arrival was detected when the vertical envelope exceeded 5% of its maximum.
+
+The S-wave arrival was detected when the horizontal envelope exceeded 10% of its maximum, at least two seconds after the P-wave arrival.
+
+| Parameter | Earthquake A | Earthquake B |
+|---|---:|---:|
+| P arrival (s) | 108.42 | 84.25 |
+| S arrival (s) | 144.08 | 102.43 |
+| Horizontal maximum (s) | 152.03 | 104.96 |
+
+The maximum amplitude occurs after the actual arrival of the S-wave. Using the maximum instead of the arrival time would overestimate the distance to the earthquake.
+
+## Task 6 — Earthquake Distance
+
+The following wave velocities were used:
+
+- P-wave velocity: 6.2 km/s
+- S-wave velocity: 3.6 km/s
+
+The distance was calculated from the difference between the P-wave and S-wave arrival times.
+
+| Parameter | Earthquake A | Earthquake B |
+|---|---:|---:|
+| Distance (km) | 306.13 | 156.07 |
+| Origin time (s) | 59.04 | 59.08 |
+| Distance uncertainty (km) | 8.58 | 8.58 |
+
+An uncertainty of one second in the S-wave arrival time produces a distance uncertainty of approximately 8.58 km.
+
+## Task 7 — Spectrogram
+
+A spectrogram was generated using the raw vertical channel.
+
+Unlike a single Fourier spectrum, the spectrogram shows how the frequency content changes over time.
+
+The P-wave is generally associated with higher frequencies, while the later surface waves contain lower frequencies. The spectrogram helps distinguish the different stages of seismic activity.
+
+## Task 8 — Earthquake Magnitude
+
+The peak ground velocity (PGV) was calculated from the maximum total horizontal motion of the raw signal.
+
+The regional magnitude formula was applied using PGV and earthquake distance.
+
+| Parameter | Earthquake A | Earthquake B |
+|---|---:|---:|
+| PGV (cm/s) | 1.5105 | 0.5711 |
+| Magnitude | 6.66 | 5.36 |
+
+The distance correction is necessary because seismic amplitudes decrease with distance. Without this correction, the magnitude of the same earthquake would be underestimated at a more distant station.
+
+According to the provided formula, an increase of one magnitude unit at the same distance corresponds to an increase in PGV by a factor of 10^0.55, approximately 3.55.
+
+## Task 9 — Complete Analysis System
+
+The `analyse.py` script was developed to analyse both seismic datasets using the same function and parameters.
+
+The `report.py` script was developed to generate a summary of the results.
+
+### Final Results
+
+| Earthquake | P arrival (s) | S arrival (s) | Distance (km) | PGV (cm/s) | Magnitude |
+|---|---:|---:|---:|---:|---:|
+| A | 108.42 | 144.08 | 306.13 | 1.5105 | 6.66 |
+| B | 84.25 | 102.43 | 156.07 | 0.5711 | 5.36 |
+
+Earthquake B was closer to the seismic station, while Earthquake A was stronger.
+
+## Task 10 — Snakemake Automation
+
+A Snakefile containing three rules was created:
+
+- `analyse`: processes both seismic datasets.
+- `report`: generates the earthquake summary.
+- `all`: defines the final output of the pipeline.
+
+The initial execution regenerated the results. A repeated execution did not require additional calculations when the inputs remained unchanged.
+
+Changing only the report should rerun the reporting rule, while changing the filter parameters should rerun both the analysis and reporting rules.
+
+A technical error occurred during the final modification tests, so the complete automation behaviour could not be verified.
+
+## Conclusion
+
+This practical work demonstrated the application of digital signal processing to earthquake analysis.
+
+Fourier transforms, frequency filtering, envelopes, arrival detection, and spectrograms were used to analyse seismic signals and estimate earthquake distances and magnitudes.
+
+Both earthquakes were successfully analysed, although the final automation tests were not fully completed.
