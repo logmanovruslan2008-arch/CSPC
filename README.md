@@ -93,3 +93,114 @@ Both methods gave almost identical results. The equilibrium composition was illu
 The numerical derivative of the pH curve was calculated using np.gradient(). The maximum slope was found using np.argmax().
 The equivalence point was found at V = 50.0 mL.
 The titration curve and its derivative are shown in titration.png.
+
+# PW3 — Data, Distributions, Testing, and Causation
+
+## Session 1 — Characterise the Data
+
+### Task 1 — Load the Data
+
+The Heart Disease Cleveland dataset was loaded using pandas. It contained 303 patients and 14 columns.
+The four continuous variables selected for the analysis were age, cholesterol (chol), resting blood pressure (trestbps), and maximum heart rate (thalach).
+
+Source: Heart Disease Cleveland dataset, Kaggle (ritwikb3/heart-disease-cleveland).
+
+### Task 2 — Distributions
+
+Histograms were created for the four continuous variables.
+- Age: slightly negatively skewed.
+- Cholesterol: positively skewed, with some unusually high values.
+- Resting blood pressure: positively skewed.
+- Maximum heart rate: negatively skewed.
+
+### Task 3 — Normality
+
+The Shapiro–Wilk test and Q-Q plots were used to investigate normality. The significance level was set to 0.05.
+
+| Variable | p-value | Normality |
+|---|---:|---|
+| Age | 0.006069 | Rejected |
+| Cholesterol | 5.91e-09 | Rejected |
+| Resting blood pressure | 1.80e-06 | Rejected |
+| Maximum heart rate | 6.99e-05 | Rejected |
+
+All four variables had p-values below 0.05. Therefore, the hypothesis of normality was rejected for all four variables.
+
+## Session 2 — Draw Conclusions
+
+### Task 4 — Heart Rate Comparison
+
+The Mann–Whitney U test was selected because maximum heart rate did not follow a normal distribution.
+
+Results:
+
+- U statistic: 16989.5
+- p-value: 1.86e-13
+
+There was a statistically significant difference between the two groups.
+
+The standard error of the mean (SEM) was used to estimate the uncertainty of each group mean.
+
+| Group | Mean (bpm) | SEM (bpm) |
+|---|---:|---:|
+| Healthy | 158.38 | 1.50 |
+| Heart disease | 139.26 | 1.92 |
+
+Healthy patients reached a higher maximum heart rate on average. The bar chart with error bars supported the conclusion of the statistical test.
+
+### Task 5 — Age and Heart Rate
+
+Spearman correlation was selected because the variables were not normally distributed.
+
+Results:
+
+- Spearman correlation: -0.3916
+- p-value: 1.51e-12
+
+There was a statistically significant moderate negative correlation between age and maximum heart rate. Older patients tended to reach lower maximum heart rates.
+
+### Task 6 — Naive Chemical Analysis
+
+The Pearson correlation coefficient was calculated between each chemical and malignancy.
+
+| Chemical | Correlation |
+|---|---:|
+| Benzene | 0.3847 |
+| Cadmium | 0.8800 |
+
+Initially, cadmium appears to be the main cause of malignancy because it had a much stronger positive correlation.
+
+However, correlation did not necessarily imply causation.
+
+### Task 7 — Confounding Variable
+
+The pollution index was investigated as a potential confounding variable.
+
+Patients with a pollution index between 40 and 60 were selected to reduce the influence of pollution. The filtered dataset contained 199 patients.
+
+| Chemical | Before filtering | After filtering |
+|---|---:|---:|
+| Benzene | 0.3847 | 0.7016 |
+| Cadmium | 0.8800 | 0.3157 |
+
+After filtering, the correlation between benzene and malignancy increased, while the correlation between cadmium and malignancy decreased.
+
+This suggested that benzene was the intended causal factor in this synthetic dataset, while the strong initial association with cadmium was largely explained by the confounding effect of pollution.
+
+The analysis demonstrated the difference between correlation and causation. However, observational correlations alone could not establish causality with certainty.
+
+### Bonus — Shannon Entropy
+
+Shannon entropy was calculated for the target column.
+
+- Healthy patients: 54.13%
+- Heart disease patients: 45.87%
+- Shannon entropy: 0.9951 bits
+
+The maximum entropy for a binary variable was 1 bit. The calculated entropy was very close to this maximum, indicating that the two categories were almost balanced and that the target category was difficult to predict without additional information.
+
+## Conclusion
+
+This practical work demonstrated how to analyse distributions, tested normality, compared groups, measured uncertainty, calculated correlations, and investigated confounding variables.
+
+The results also demonstrated why a strong correlation did not necessarily indicate a causal relationship.
