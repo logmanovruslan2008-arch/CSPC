@@ -27,34 +27,69 @@ Conclusion:
 ## PW1 --- Lab B: Data, Plotting, and Automation
 
 Data Summary:
+
 - Read radioactive decay observations from `decay_observed.csv`.
-- Generated a side-by-side plot comparing observed data with the analytical exponential decay law $N(t) = N_0 e^{-\lambda t}$.
+- Generated a side-by-side plot comparing observed data with the analytical exponential decay law N(t) = N_0 e^{-\lambda t}.
 - The observed data points closely matched the theoretical decay curve.
 
 Snakemake Automation:
+
 - Created a 'Snakefile' pipeline that automatically checks whether 'decay_observed.csv' or 'plot.py' have changed and regenerates 'figure.png' accordingly without manual command execution.
 
 ## PW2 — Lab A: Free Fall Analysis
 
 ### Results
+
 - Mean Acceleration: Mean acceleration was measured approximately -9.81 m/s², which matched with the theoretical acceleration due to the gravity (g).
-- Why Acceleration is Noisy: The acceleration was calculated via numerical differentiation of velocity data. Differentiation amplified high-frequency measurement noise, making the acceleration curve very rough.
-- Effect of Integrating Back: Integration is a cumulative process (summation) that acts as a low-pass filter and suppresses noise. Integrating the noisy acceleration back to velocity and position recovers the original smooth position curve y(t) within an error of ~1 meter.
+
+- Why Acceleration was Noisy: The acceleration was calculated via numerical differentiation of velocity data. Differentiation amplified high-frequency measurement noise, making the acceleration curve very rough.
+
+- Effect of Integrating Back: Integration was a cumulative process (summation) that acted as a low-pass filter and suppressed noise. Integrating the noisy acceleration back to velocity and position recovered the original smooth position curve y(t) within an error of ~1 meter.
 
 ### Figures
 Motion Panels (PW2/Lab%20A/motion.png)!
 
 ## PW2 — Lab B: Optimization in Chemistry
 
-### Part 2: Three Routes to a Minimum (`warmup.py`)
-- **2A — Convex function $f(x) = (x - 3)^2 + 1$:** Hand-written gradient descent, `scipy.optimize.newton`, and `SLSQP` all converge to the minimum at $x \approx 3.0$.
-- **2B — Harder landscape $g(x) = x^4 - 3x^2 + x + 5$:** Results depend on both the algorithm and the starting point ($x_0$). Since Newton solves $g'(x) = 0$, starting at $x_0 = 0.0$ converges to a stationary point near $x \approx 0.1699$ with $g''(x) \approx -5.6535 < 0$ (a local maximum), whereas starting at $x_0 = 2.0$ converges to $x \approx 1.1309$ with $g''(x) \approx 9.3472 > 0$ (a local minimum). Gradient descent and `SLSQP` also differ depending on step size/initial guess and landscape curvature.
+### Part 2 — Optimization methods
 
-### Part 3: Reaction Kinetics (`kinetics.py`)
-- Starting concentration $C_0 = 104.082$; fitted first-order rate constant $k \approx 0.2618$ (close to $0.25$). Plot saved to `PW2/Lab B/kinetics.png`.
+For the function f(x), all three methods found the minimum at x ≈ 3.
+For the function g(x), the results were different depending on the starting point.
 
-### Part 4: Chemical Equilibrium (`equilibrium.py`)
-- For $\mathrm{H_2 + I_2 \rightleftharpoons 2HI}$ with $K = 15.6$ and initial $1.0\text{ mol}$ of $\mathrm{H_2}$ and $\mathrm{I_2}$, both `newton` and `SLSQP` (minimizing `k_imbalance(x)**2`) agree on reaction extent $x \approx 0.6638$, giving equilibrium amounts $n_{\mathrm{H_2}} \approx 0.3362\text{ mol}$, $n_{\mathrm{I_2}} \approx 0.3362\text{ mol}$, and $n_{\mathrm{HI}} \approx 1.3277\text{ mol}$. Plot saved to `PW2/Lab B/equilibrium.png`.
+| Starting point | Gradient Descent | Newton | SLSQP |
+|---|---:|---:|---:|
+| x0 = 0 | -1.301 | 0.170 | -1.301 |
+| x0 = 2 | 1.131 | 1.131 | -1.301 |
 
-### Part 5: Titration Equivalence Point (`titration.py`)
-- Using `np.gradient(pH, V)` and `np.argmax`, the steepest pH jump (equivalence point) occurs at $V \approx 50.0\text{ mL}$. Side-by-side plots saved to `PW2/Lab B/titration.png`.
+Newton found a maximum when starting from x0 = 0 because the second derivative was negative. When starting from x0 = 2, Newton found a local minimum.
+
+Obtained results shown that the starting point and the choice of optimization method were important.
+
+### Part 3 — Reaction kinetics
+
+SLSQP was used to minimize the sum of squared errors between the measured and calculated concentrations.
+
+The fitted rate constant was k = 0.26176.
+
+The experimental data and the fitted curve were shown in kinetics.png.
+
+### Part 4 — Chemical equilibrium
+
+Newton and SLSQP gave approximately the same result:
+
+- Newton: x = 0.663848
+- SLSQP: x = 0.663847
+
+Equilibrium composition:
+
+- H2 = 0.33615 mol
+- I2 = 0.33615 mol
+- HI = 1.32770 mol
+
+Both methods gave almost identical results. The equilibrium composition was illustrated in equilibrium.png.
+
+### Part 5 — Titration (Bonus)
+
+The numerical derivative of the pH curve was calculated using np.gradient(). The maximum slope was found using np.argmax().
+The equivalence point was found at V = 50.0 mL.
+The titration curve and its derivative are shown in titration.png.
